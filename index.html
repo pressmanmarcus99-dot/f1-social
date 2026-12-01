@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>F1 Racing Game — Prototype</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0b0d12;
+        font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+        color: #fff;
+        user-select: none;
+      }
+      #game {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #hud {
+        position: fixed;
+        right: 28px;
+        bottom: 24px;
+        text-align: right;
+        pointer-events: none;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      }
+      #hud-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 14px;
+      }
+      #hud-speed {
+        font-size: 64px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+      #hud-unit {
+        font-size: 16px;
+        opacity: 0.8;
+        margin-left: -8px;
+      }
+      #hud-gear {
+        font-size: 44px;
+        font-weight: 700;
+        color: #ffb000;
+        min-width: 36px;
+        text-align: center;
+      }
+      #hud-rpm {
+        margin-top: 8px;
+        width: 260px;
+        height: 7px;
+        margin-left: auto;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #hud-rpm-fill {
+        height: 100%;
+        width: 0;
+        background: #3fd0ff;
+      }
+      #hud-rpm-fill.hot {
+        background: #ff3b30;
+      }
+      #hud-meta {
+        margin-top: 8px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        opacity: 0.8;
+      }
+      #hud-warn {
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: #ffcc00;
+        visibility: hidden;
+      }
+      #hud-status {
+        display: flex;
+        gap: 14px;
+        justify-content: flex-end;
+        align-items: center;
+        margin-top: 10px;
+      }
+      .tyre {
+        width: 14px;
+        height: 26px;
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        background: linear-gradient(to top, var(--col, #35d07f) var(--life, 100%), rgba(255, 255, 255, 0.12) var(--life, 100%));
+      }
+      #tyres {
+        display: grid;
+        grid-template-columns: 14px 14px;
+        gap: 10px 8px;
+      }
+      #hud-dur {
+        width: 120px;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #hud-dur-fill {
+        height: 100%;
+        width: 100%;
+        background: #35d07f;
+      }
+      #hud-boost {
+        display: none;
+        width: 120px;
+        height: 6px;
+        margin: 6px 0 0 auto;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #hud-boost-fill {
+        height: 100%;
+        background: #ff7a1a;
+      }
+      #hud-label {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        opacity: 0.7;
+        margin-bottom: 3px;
+      }
+      #hud-message {
+        position: fixed;
+        top: 22%;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+        pointer-events: none;
+        white-space: pre-line;
+      }
+      #help {
+        position: fixed;
+        left: 20px;
+        bottom: 20px;
+        font-size: 12px;
+        line-height: 1.7;
+        background: rgba(10, 12, 18, 0.55);
+        padding: 10px 14px;
+        border-radius: 8px;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      #help.hidden {
+        opacity: 0;
+      }
+      #help b {
+        color: #ffb000;
+        font-weight: 600;
+      }
+      #lobby {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: stretch;
+        background: linear-gradient(90deg, rgba(8, 10, 16, 0.92) 0%, rgba(8, 10, 16, 0.78) 38%, rgba(8, 10, 16, 0) 70%);
+        z-index: 10;
+      }
+      #lobby.hidden {
+        display: none;
+      }
+      #lobby .panel {
+        width: min(460px, 100%);
+        padding: 24px 28px;
+        overflow-y: auto;
+        box-sizing: border-box;
+      }
+      #lobby h1 {
+        margin: 0;
+        font-size: 30px;
+        letter-spacing: 0.2em;
+        color: #ffb000;
+      }
+      #lobby .sub {
+        opacity: 0.7;
+        letter-spacing: 0.3em;
+        font-size: 12px;
+        margin-bottom: 14px;
+      }
+      #lobby .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 10px 0;
+      }
+      #lobby label,
+      #lobby .lbl {
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      #lobby .lbl {
+        display: block;
+        margin: 14px 0 6px;
+      }
+      #lobby input[type='text'],
+      #lobby input:not([type]) {
+        background: #151a24;
+        border: 1px solid #333c4d;
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        width: 180px;
+      }
+      #lobby .seg {
+        display: flex;
+        border: 1px solid #333c4d;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      #lobby button {
+        font: inherit;
+        color: #fff;
+        cursor: pointer;
+      }
+      #lobby .seg button {
+        background: #151a24;
+        border: 0;
+        padding: 7px 14px;
+      }
+      #lobby .seg button.on {
+        background: #ffb000;
+        color: #111;
+        font-weight: 700;
+      }
+      #lobby .hint {
+        font-size: 12px;
+        opacity: 0.65;
+        margin: 4px 0 8px;
+        line-height: 1.5;
+      }
+      #lobby .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      #lobby .card {
+        text-align: left;
+        background: #151a24;
+        border: 1px solid #333c4d;
+        border-radius: 8px;
+        padding: 9px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      #lobby .card span {
+        font-size: 11px;
+        opacity: 0.7;
+      }
+      #lobby .card.on {
+        border-color: #ffb000;
+        box-shadow: 0 0 0 1px #ffb000 inset;
+      }
+      #lobby .slider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #lobby .slider span {
+        min-width: 86px;
+        text-align: right;
+        font-size: 13px;
+      }
+      #lobby .mods {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      #lobby .mod {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 13px;
+        opacity: 1;
+      }
+      #lobby .mod small {
+        opacity: 0.65;
+      }
+      #lobby .start {
+        margin-top: 18px;
+        width: 100%;
+        padding: 13px;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        background: #ffb000;
+        color: #111;
+        border: 0;
+        border-radius: 8px;
+      }
+      #lobby .start:hover {
+        background: #ffc640;
+      }
+      #lobby .start:disabled {
+        background: #555;
+        color: #bbb;
+        cursor: default;
+      }
+      #lobby .mp {
+        margin-top: 12px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+      }
+      #lobby .mprow,
+      #lobby .mphead {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #lobby .mprow input {
+        width: 80px;
+        text-align: center;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      #lobby .mprow button,
+      #lobby .mphead button {
+        color: #111;
+        font-weight: 700;
+        padding: 6px 12px;
+      }
+      #lobby .mphead .code {
+        font-size: 24px;
+        letter-spacing: 0.3em;
+        color: #ffb000;
+        flex: 1;
+      }
+      #lobby .mplist {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      #lobby .mperr {
+        margin-top: 6px;
+        color: #ff8a80;
+        font-size: 13px;
+      }
+      #lobby input:disabled,
+      #lobby button:disabled {
+        opacity: 0.5;
+      }
+      #tower {
+        position: fixed;
+        left: 16px;
+        top: 16px;
+        font-size: 13px;
+        min-width: 190px;
+        pointer-events: none;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      }
+      #tower .trow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 8px;
+        background: rgba(10, 12, 18, 0.55);
+        margin-bottom: 2px;
+        border-radius: 4px;
+        white-space: pre;
+      }
+      #tower .trow.me {
+        background: rgba(255, 176, 0, 0.35);
+        font-weight: 700;
+      }
+      #tower i {
+        width: 6px;
+        height: 14px;
+        border-radius: 2px;
+      }
+      #tower em {
+        margin-left: auto;
+        font-style: normal;
+        opacity: 0.8;
+        font-variant-numeric: tabular-nums;
+      }
+      #lapstrip {
+        position: fixed;
+        top: 14px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.6;
+        white-space: pre-line;
+        pointer-events: none;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      }
+      #spectate {
+        position: fixed;
+        bottom: 26px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        display: none;
+        font-size: 15px;
+        letter-spacing: 0.1em;
+        pointer-events: none;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        white-space: pre-line;
+      }
+      #results {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 7, 12, 0.7);
+        z-index: 20;
+      }
+      #results.hidden {
+        display: none;
+      }
+      #results .box {
+        background: #10141d;
+        border: 1px solid #333c4d;
+        border-radius: 12px;
+        padding: 22px 28px;
+        min-width: 460px;
+        max-height: 86vh;
+        overflow: auto;
+      }
+      #results h2 {
+        margin: 0 0 12px;
+        color: #ffb000;
+        letter-spacing: 0.15em;
+      }
+      #results h2.champ {
+        margin-top: 20px;
+        font-size: 16px;
+      }
+      #results table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      #results th {
+        text-align: left;
+        opacity: 0.6;
+        font-weight: 600;
+        padding: 4px 8px;
+      }
+      #results td {
+        padding: 5px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      #results tr.me td {
+        background: rgba(255, 176, 0, 0.18);
+        font-weight: 700;
+      }
+      #results i {
+        display: inline-block;
+        width: 6px;
+        height: 12px;
+        margin-right: 8px;
+        border-radius: 2px;
+      }
+      #results button {
+        margin-top: 16px;
+        width: 100%;
+        padding: 12px;
+        font: inherit;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        background: #ffb000;
+        color: #111;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #banner {
+        display: none;
+        position: fixed;
+        inset: 30% 10% auto 10%;
+        padding: 20px;
+        text-align: center;
+        background: rgba(120, 0, 0, 0.85);
+        border-radius: 10px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <div id="hud-row">
+        <span id="hud-speed">0</span><span id="hud-unit">km/h</span>
+        <span id="hud-gear">1</span>
+      </div>
+      <div id="hud-rpm"><div id="hud-rpm-fill"></div></div>
+      <div id="hud-meta"><span id="hud-mode">AUTO</span> · <span id="hud-cam">CHASE</span></div>
+      <div id="hud-warn">OFF TRACK</div>
+      <div id="hud-status">
+        <div>
+          <div id="hud-label">DURABILITY</div>
+          <div id="hud-dur"><div id="hud-dur-fill"></div></div>
+          <div id="hud-boost"><div id="hud-boost-fill"></div></div>
+        </div>
+        <div id="tyres">
+          <div class="tyre" id="hud-tyre-fl"></div>
+          <div class="tyre" id="hud-tyre-fr"></div>
+          <div class="tyre" id="hud-tyre-rl"></div>
+          <div class="tyre" id="hud-tyre-rr"></div>
+        </div>
+      </div>
+    </div>
+    <div id="hud-message"></div>
+    <div id="help">
+      <b>W / ↑</b> accelerate &nbsp; <b>S / ↓</b> brake / reverse &nbsp; <b>A D / ← →</b> steer<br />
+      <b>C</b> change camera (or 1-4) &nbsp; <b>T</b> manual gearbox: <b>E</b> up, <b>Q</b> down<br />
+      <b>R</b> recover on track (Shift+R: back to start) &nbsp; <b>Shift</b> nitro (if enabled) &nbsp; <b>M</b> mute &nbsp; <b>P</b> pause &nbsp; <b>Esc</b> lobby &nbsp; <b>Pit:</b> stop in a yellow box &nbsp; <b>Enter</b> (series practice) start the race &nbsp; <b>H</b> hide this
+    </div>
+    <div id="tower"></div>
+    <div id="lapstrip"></div>
+    <div id="spectate"></div>
+    <div id="results" class="hidden"></div>
+    <div id="lobby"></div>
+    <div id="banner"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

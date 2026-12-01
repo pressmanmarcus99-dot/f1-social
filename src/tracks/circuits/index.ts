@@ -1,0 +1,116 @@
+import type { TrackDef } from '../track';
+import { PROTOTYPE_CIRCUIT } from './prototype';
+
+/** Original layouts (not real venues). */
+export const SPEEDBOWL: TrackDef = {
+  id: 'speedbowl',
+  name: 'Speedbowl',
+  blurb: 'Fast tri-oval with a back-straight chicane. Flat out, hard on tyres.',
+  width: 15,
+  curbWidth: 1.5,
+  runoff: 14,
+  pitBefore: 200,
+  pitAfter: 200,
+  controlPoints: [
+    [0, 0, 0],
+    [300, 0, 0],
+    [650, 10, 0],
+    [900, 120, 0],
+    [980, 320, 1],
+    [900, 520, 2],
+    [650, 620, 2],
+    [300, 620, 2],
+    [100, 620, 1],
+    [-50, 590, 1],
+    [-200, 650, 1],
+    [-450, 620, 1],
+    [-750, 520, 0],
+    [-830, 320, 0],
+    [-750, 120, 0],
+    [-500, 10, 0],
+    [-250, 0, 0],
+  ],
+};
+
+export const ALPINE_PASS: TrackDef = {
+  id: 'alpine',
+  name: 'Alpine Pass',
+  blurb: 'Technical hill circuit: hairpins and 38 m of elevation change.',
+  width: 13,
+  curbWidth: 1.4,
+  runoff: 11,
+  pitBefore: 150,
+  pitAfter: 150,
+  controlPoints: [
+    [0, 0, 0],
+    [300, 0, 0],
+    [480, -30, 2],
+    [620, 20, 6],
+    [700, 110, 12],
+    [660, 210, 18],
+    [560, 250, 22],
+    [500, 330, 26],
+    [540, 430, 30],
+    [640, 490, 34],
+    [620, 590, 38],
+    [500, 640, 38],
+    [380, 600, 34],
+    [330, 500, 30],
+    [230, 450, 26],
+    [100, 470, 22],
+    [-60, 430, 16],
+    [-180, 380, 10],
+    [-300, 300, 6],
+    [-360, 200, 3],
+    [-360, 100, 1],
+    [-300, 0, 0],
+    [-220, 0, 0],
+    [-150, 0, 0],
+    [-75, 0, 0],
+  ],
+};
+
+export const HARBOUR_RUN: TrackDef = {
+  id: 'harbour',
+  name: 'Harbour Run',
+  blurb: 'Tight, narrow street-style circuit with close barriers. Mistakes are costly.',
+  width: 12,
+  curbWidth: 1.2,
+  runoff: 8,
+  pitBefore: 120,
+  pitAfter: 120,
+  controlPoints: [
+    [0, 0, 0],
+    [200, 0, 0],
+    [380, 0, 0],
+    [480, 60, 0],
+    [480, 160, 0],
+    [400, 210, 0],
+    [400, 290, 0],
+    [480, 340, 0],
+    [480, 440, 0],
+    [380, 500, 0],
+    [220, 500, 0],
+    [120, 440, 0],
+    [0, 440, 0],
+    [-120, 380, 0],
+    [-250, 330, 0],
+    [-330, 200, 0],
+    [-330, 90, 0],
+    [-290, 30, 0],
+    [-220, 0, 0],
+    [-150, 0, 0],
+    [-75, 0, 0],
+  ],
+};
+
+export const CIRCUITS: ReadonlyArray<TrackDef> = [
+  { ...PROTOTYPE_CIRCUIT, blurb: 'The original test circuit: long straight, fast sweeps and an S-complex.' },
+  SPEEDBOWL,
+  ALPINE_PASS,
+  HARBOUR_RUN,
+];
+
+export function circuitById(id: string): TrackDef {
+  return CIRCUITS.find((c) => c.id === id) ?? CIRCUITS[0];
+}

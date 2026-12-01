@@ -1,0 +1,26 @@
+{
+  "name": "f1-racing-game",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "description": "3D racing game with REALISTIC and CRAZY modes (Milestone 1 prototype)",
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "preview": "node scripts/dev.mjs --dist",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:mp": "node scripts/e2e-multiplayer.mjs",
+    "e2e:watch": "node scripts/e2e-watch.mjs",
+    "e2e:world": "node scripts/e2e-world.mjs",
+    "e2e:social": "node scripts/e2e-social.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.48.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0 || ^6.0.0"
+  }
+}
